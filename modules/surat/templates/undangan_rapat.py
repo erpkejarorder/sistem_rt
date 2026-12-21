@@ -19,6 +19,11 @@ FIELDS = [
 
 def isi(pdf, data: dict, profil: dict):
     pembukaan(pdf)
+    if data.get("nomor_urut"):
+        pdf.tambah_paragraf(
+            f"Cetak massal - Kepala Keluarga ke-{data['nomor_urut']}.",
+            rata="L",
+        )
     pdf.tambah_paragraf(
         f"Dengan hormat, kami mengundang {v(data, 'penerima')} untuk menghadiri rapat "
         f"di wilayah RT {profil.get('nomor_rt', '001')} / RW {profil.get('nomor_rw', '001')}."

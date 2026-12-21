@@ -13,13 +13,13 @@ from . import (
 
 SEMUA_TEMPLATE = (
     surat_keterangan,
+    izin_keramaian,
+    undangan_rapat,
+    berita_kematian,
+    pengantar_nikah,
     sktm,
     sku,
     surat_pindah,
-    berita_kematian,
-    pengantar_nikah,
-    izin_keramaian,
-    undangan_rapat,
 )
 
 TEMPLATE_MAP = {mod.KODE: mod for mod in SEMUA_TEMPLATE}

@@ -1,9 +1,26 @@
 from pathlib import Path
 from fpdf import FPDF
 
+# Karakter unicode yang sering tersalin dari Word/WA -> padanan latin-1
+PENGANTIAN_TEKS = {
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+    "\u2013": "-", "\u2014": "-", "\u2026": "...", "\u00a0": " ",
+    "\u2022": "-", "\u2192": "->", "\u00b7": "-",
+}
+
 
 class SuratRTBase(FPDF):
     """Template dasar PDF dengan Kop Surat RT & Blok Tanda Tangan otomatis."""
+
+    def normalize_text(self, text: str) -> str:
+        """Toleran terhadap karakter non latin-1 (font bawaan Helvetica)."""
+        for lama, baru in PENGANTIAN_TEKS.items():
+            text = text.replace(lama, baru)
+        return (
+            str(text)
+            .encode(self.core_fonts_encoding, errors="replace")
+            .decode(self.core_fonts_encoding)
+        )
 
     def __init__(self, profil_rt: dict):
         super().__init__(orientation="P", unit="mm", format="A4")

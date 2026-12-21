@@ -19,7 +19,7 @@ MENU_INFO = {
     "label": "Kas & Keuangan",
     "icon": "payments",
     "route": "/kas",
-    "order": 2,
+    "order": 3,
 }
 
 

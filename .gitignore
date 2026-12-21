@@ -1,0 +1,6 @@
+# Artefak runtime — jangan masuk ke Git
+__pycache__/
+*.py[cod]
+.venv/
+data/*.db
+output/
