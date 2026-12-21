@@ -249,6 +249,49 @@ def halaman_surat():
                             "Unduh PDF", icon="download", on_click=unduh_preview
                         ).classes("bg-secondary text-white")
 
+        # ============ Dialog periksa PDF sebelum Cetak/Unduh (arsip) ============
+        pdf_aksi = {"path": None}
+        dialog_aksi_pdf = ui.dialog()
+        with dialog_aksi_pdf, ui.card().classes("w-full max-w-5xl p-4"):
+            lbl_aksi_pdf = ui.label("Periksa PDF").classes("text-lg font-bold mb-2")
+            ui.label(
+                "Periksa dulu isinya, lalu cetak atau unduh."
+            ).classes("text-xs text-slate-500 mb-2")
+            iframe_aksi = ui.html("").classes("w-full")
+
+            def cetak_aksi_pdf():
+                if pdf_aksi["path"]:
+                    ui.navigate.to(
+                        service.url_pratinjau(
+                            pdf_aksi["path"].name, int(time.time() * 1000)
+                        ),
+                        new_tab=True,
+                    )
+
+            def unduh_aksi_pdf():
+                if pdf_aksi["path"] and pdf_aksi["path"].is_file():
+                    ui.download(str(pdf_aksi["path"]))
+                else:
+                    ui.notify("File PDF tidak ditemukan.", type="warning")
+
+            with ui.row().classes("w-full justify-end gap-2 mt-2"):
+                ui.button("Batal", on_click=dialog_aksi_pdf.close).props("flat")
+                ui.button("Cetak", icon="print", on_click=cetak_aksi_pdf).props("outline")
+                ui.button(
+                    "Unduh PDF", icon="download", on_click=unduh_aksi_pdf
+                ).classes("bg-secondary text-white")
+
+        def buka_aksi_pdf(path: Path):
+            pdf_aksi["path"] = path
+            stempel = int(time.time() * 1000)
+            iframe_aksi.content = (
+                f'<iframe src="{service.url_pratinjau(path.name, stempel)}" '
+                'width="100%" height="65vh" '
+                'style="border:1px solid #e2e8f0; border-radius:8px"></iframe>'
+            )
+            lbl_aksi_pdf.text = f"Periksa PDF: {path.name}"
+            dialog_aksi_pdf.open()
+
         # ================= Arsip Surat Keluar (di bawah) =================
         with ui.card().classes("w-full p-4 shadow-sm"):
             with ui.row().classes("w-full items-center gap-3 flex-wrap"):
@@ -314,7 +357,8 @@ def halaman_surat():
             def unduh_surat(nama_file: str):
                 path = Path("output/pdf") / nama_file
                 if path.is_file():
-                    ui.download(str(path))
+                    # Tampilkan pratinjau dulu agar bisa dicek sebelum cetak/unduh
+                    buka_aksi_pdf(path)
                 else:
                     ui.notify("File PDF tidak ditemukan.", type="warning")
 
