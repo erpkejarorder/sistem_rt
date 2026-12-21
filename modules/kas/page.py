@@ -1,5 +1,6 @@
 """Halaman antarmuka modul Kas & Keuangan RT."""
 
+import time
 from datetime import date, datetime
 from urllib.parse import quote
 
@@ -152,6 +153,9 @@ def halaman_kas():
         dialog_preview = ui.dialog()
         with dialog_preview, ui.card().classes("w-full max-w-5xl p-4"):
             ui.label("Pratinjau Laporan Kas").classes("text-lg font-bold mb-2")
+            ui.label(
+                "Periksa dulu isinya, lalu cetak atau unduh."
+            ).classes("text-xs text-slate-500 mb-1")
             lbl_file_pdf = ui.label("").classes("text-xs text-slate-500 mb-2")
             preview_pdf = ui.html("").classes("w-full")
 
@@ -161,8 +165,19 @@ def halaman_kas():
                 else:
                     ui.notify("Belum ada laporan PDF yang dibuat.", type="warning")
 
+            def cetak_pdf():
+                if pdf_terakhir["path"]:
+                    ui.navigate.to(
+                        f"/preview_pdf/{quote(pdf_terakhir['path'].name)}"
+                        f"?t={int(time.time() * 1000)}",
+                        new_tab=True,
+                    )
+                else:
+                    ui.notify("Belum ada laporan PDF yang dibuat.", type="warning")
+
             with ui.row().classes("w-full justify-end gap-2 mt-2"):
                 ui.button("Tutup", on_click=dialog_preview.close).props("flat")
+                ui.button("Cetak", icon="print", on_click=cetak_pdf).props("outline")
                 ui.button("Unduh PDF", icon="download", on_click=unduh_pdf).classes("bg-secondary text-white")
 
         def data_terfilter() -> list[dict]:
