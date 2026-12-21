@@ -1,0 +1,104 @@
+from pathlib import Path
+from fpdf import FPDF
+
+
+class SuratRTBase(FPDF):
+    """Template dasar PDF dengan Kop Surat RT & Blok Tanda Tangan otomatis."""
+
+    def __init__(self, profil_rt: dict):
+        super().__init__(orientation="P", unit="mm", format="A4")
+        self.profil = profil_rt
+        self.set_margins(left=20, top=15, right=20)
+        self.set_auto_page_break(auto=True, margin=20)
+
+    def header(self):
+        logo_path = Path("assets/logo_rt.png")
+        if logo_path.exists():
+            self.image(str(logo_path), x=20, y=14, w=20)
+
+        self.set_font("Helvetica", "B", 12)
+        self.cell(0, 5, f"PEMERINTAH {self.profil.get('kota_kabupaten', 'KOTA BEKASI').upper()}", align="C", new_x="LMARGIN", new_y="NEXT")
+        self.cell(0, 5, f"KECAMATAN {self.profil.get('kecamatan', '-').upper()} - KELURAHAN {self.profil.get('kelurahan', '-').upper()}", align="C", new_x="LMARGIN", new_y="NEXT")
+
+        self.set_font("Helvetica", "B", 14)
+        rt = self.profil.get("nomor_rt", "001")
+        rw = self.profil.get("nomor_rw", "001")
+        self.cell(0, 6, f"RUKUN TETANGGA {rt} / RUKUN WARGA {rw}", align="C", new_x="LMARGIN", new_y="NEXT")
+
+        self.set_font("Helvetica", "", 9)
+        alamat = self.profil.get("alamat_sekretariat", "Sekretariat RT")
+        self.cell(0, 5, f"Sekretariat: {alamat}", align="C", new_x="LMARGIN", new_y="NEXT")
+
+        # Garis Ganda Pembatas Kop Surat
+        y_garis = self.get_y() + 2
+        self.set_line_width(0.8)
+        self.line(20, y_garis, 190, y_garis)
+        self.set_line_width(0.2)
+        self.line(20, y_garis + 1.2, 190, y_garis + 1.2)
+        self.ln(8)
+
+    def tambah_judul_surat(self, judul: str, nomor_surat: str):
+        self.set_font("Helvetica", "BU", 12)
+        self.cell(0, 6, judul.upper(), align="C", new_x="LMARGIN", new_y="NEXT")
+        self.set_font("Helvetica", "", 10)
+        self.cell(0, 5, f"Nomor: {nomor_surat}", align="C", new_x="LMARGIN", new_y="NEXT")
+        self.ln(6)
+
+    def tambah_ttd_ketua(self, tanggal_surat: str):
+        self.ln(8)
+        kota = self.profil.get("kota_kabupaten", "Bekasi").replace("KOTA ", "").replace("KABUPATEN ", "").title()
+        rt = self.profil.get("nomor_rt", "001")
+        rw = self.profil.get("nomor_rw", "001")
+        nama_ketua = self.profil.get("nama_ketua_rt", "(Nama Ketua RT)")
+
+        # Geser posisi ke kolom kanan
+        self.set_x(115)
+        self.set_font("Helvetica", "", 10)
+        self.cell(75, 5, f"{kota}, {tanggal_surat}", align="C", new_x="LMARGIN", new_y="NEXT")
+
+        self.set_x(115)
+        self.cell(75, 5, f"Ketua RT {rt} / RW {rw}", align="C", new_x="LMARGIN", new_y="NEXT")
+
+        # Sisipkan gambar tanda tangan/stempel jika file tersedia
+        ttd_path = Path("assets/ttd_stempel.png")
+        if ttd_path.exists():
+            self.image(str(ttd_path), x=130, y=self.get_y() + 1, w=42)
+
+        self.ln(22)
+        self.set_x(115)
+        self.set_font("Helvetica", "BU", 10)
+        self.cell(75, 5, nama_ketua, align="C", new_x="LMARGIN", new_y="NEXT")
+
+    def tambah_paragraf(self, teks: str, tinggi: float = 6, rata: str = "J"):
+        """Menambahkan paragraf dengan pembungkusan teks otomatis."""
+        self.set_font("Helvetica", "", 11)
+        self.multi_cell(0, tinggi, str(teks), align=rata, new_x="LMARGIN", new_y="NEXT")
+        self.ln(2)
+
+    def tambah_baris_data(self, label: str, nilai, lebar_label: float = 42, tinggi: float = 6):
+        """Menambahkan baris 'Label: nilai' untuk data warga."""
+        self.set_font("Helvetica", "B", 10)
+        self.cell(lebar_label, tinggi, f"{label}:")
+        self.set_font("Helvetica", "", 10)
+        self.cell(0, tinggi, str(nilai or "-"), new_x="LMARGIN", new_y="NEXT")
+
+    def tambah_ttd_bersama(self, tanggal_surat: str):
+        """Blok tanda tangan Sekretaris dan Ketua RT dalam satu baris."""
+        kota = self.profil.get("kota_kabupaten", "Bekasi").replace("KOTA ", "").replace("KABUPATEN ", "").title()
+        rt = self.profil.get("nomor_rt", "001")
+        rw = self.profil.get("nomor_rw", "001")
+        sekretaris = self.profil.get("nama_sekretaris", "(Nama Sekretaris)")
+        ketua = self.profil.get("nama_ketua_rt", "(Nama Ketua RT)")
+
+        self.ln(8)
+        self.set_font("Helvetica", "", 10)
+        self.cell(85, 5, f"{kota}, {tanggal_surat}", align="C")
+        self.cell(85, 5, f"{kota}, {tanggal_surat}", align="C", new_x="LMARGIN", new_y="NEXT")
+
+        self.cell(85, 5, "Sekretaris RT", align="C")
+        self.cell(85, 5, f"Ketua RT {rt} / RW {rw}", align="C", new_x="LMARGIN", new_y="NEXT")
+
+        self.ln(20)
+        self.set_font("Helvetica", "BU", 10)
+        self.cell(85, 5, sekretaris, align="C")
+        self.cell(85, 5, ketua, align="C", new_x="LMARGIN", new_y="NEXT")
