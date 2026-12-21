@@ -1,7 +1,14 @@
 from nicegui import events, ui
 from core.layout import frame_aplikasi
 from modules.pengaturan.model import ambil_profil, simpan_profil
-from modules.pengaturan.service import buat_backup, pulihkan_backup
+from modules.pengaturan.service import (
+    buat_backup,
+    cari_aset,
+    hapus_gambar_aset,
+    pulihkan_backup,
+    simpan_gambar_aset,
+    url_aset,
+)
 
 MENU_INFO = {
     "label": "Pengaturan & Backup",
@@ -94,3 +101,66 @@ def halaman_pengaturan():
                     auto_upload=True,
                     on_upload=proses_pulihkan,
                 ).props("accept=.db").classes("w-full")
+
+        # Kartu bawah: Ganti Logo & Tanda Tangan (disimpan di folder assets/)
+        with ui.card().classes("w-full p-6 shadow-sm"):
+            ui.label("Logo & Tanda Tangan PDF").classes("text-lg font-bold text-slate-800 mb-2")
+            ui.label(
+                "Gambar disimpan di folder assets/ dan otomatis dipakai pada kop surat "
+                "& blok tanda tangan semua PDF (surat, laporan kas)."
+            ).classes("text-xs text-slate-500 mb-4")
+
+            with ui.row().classes("w-full gap-8 items-start"):
+
+                def buat_blok_aset(jenis: str, judul: str, hint: str):
+                    ui.label(judul).classes("font-semibold text-slate-700")
+                    img = ui.image("").classes("w-64 h-32 object-contain border rounded bg-slate-50")
+                    lbl_kosong = ui.label(hint).classes("text-xs text-slate-500")
+
+                    def segarkan():
+                        ada = cari_aset(jenis) is not None
+                        img.set_visibility(ada)
+                        lbl_kosong.set_visibility(not ada)
+                        if ada:
+                            img.set_source(url_aset(jenis))
+
+                    async def unggah(e: events.UploadEventArguments):
+                        try:
+                            simpan_gambar_aset(jenis, e.file.name, await e.file.read())
+                        except Exception as err:
+                            ui.notify(f"Gagal menyimpan gambar: {err}", type="negative")
+                            return
+                        segarkan()
+                        ui.notify(f"{judul} berhasil diperbarui.", type="positive")
+
+                    ui.upload(
+                        label=f"Ganti {judul} (PNG/JPG)",
+                        auto_upload=True,
+                        on_upload=unggah,
+                    ).props("accept=.png,.jpg,.jpeg").classes("w-full")
+
+                    def hapus():
+                        if hapus_gambar_aset(jenis):
+                            segarkan()
+                            ui.notify(f"{judul} dihapus.", type="positive")
+                        else:
+                            ui.notify(f"Belum ada {judul.lower()} untuk dihapus.", type="warning")
+
+                    ui.button(
+                        f"Hapus {judul}", icon="delete", on_click=hapus
+                    ).props("outline").classes("w-full")
+
+                    segarkan()  # tampilkan kondisi awal
+
+                with ui.column().classes("gap-2 w-80"):
+                    buat_blok_aset(
+                        "logo",
+                        "Logo RT",
+                        "Belum ada logo. Unggah gambar PNG/JPG untuk kop surat PDF.",
+                    )
+                with ui.column().classes("gap-2 w-80"):
+                    buat_blok_aset(
+                        "ttd",
+                        "Tanda Tangan / Stempel",
+                        "Belum ada gambar. Unggah PNG/JPG transparan untuk blok tanda tangan.",
+                    )
