@@ -6,7 +6,9 @@ from core.layout import REGISTERED_MENUS
 # Pastikan folder output tersedia & daftarkan rute statis untuk live preview PDF
 Path("output/pdf").mkdir(parents=True, exist_ok=True)
 Path("output/excel").mkdir(parents=True, exist_ok=True)
+Path("assets").mkdir(parents=True, exist_ok=True)
 app.add_static_files("/preview_pdf", "output/pdf")
+app.add_static_files("/assets", "assets")
 
 
 def muat_semua_modul():

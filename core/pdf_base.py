@@ -9,6 +9,15 @@ PENGANTIAN_TEKS = {
 }
 
 
+def cari_gambar_aset(nama: str) -> Path | None:
+    """Mencari gambar aset di folder assets/ (mendukung .png/.jpg/.jpeg)."""
+    for ekstensi in ("", ".png", ".jpg", ".jpeg"):
+        kandidat = Path("assets") / f"{nama}{ekstensi}"
+        if kandidat.is_file():
+            return kandidat
+    return None
+
+
 class SuratRTBase(FPDF):
     """Template dasar PDF dengan Kop Surat RT & Blok Tanda Tangan otomatis."""
 
@@ -29,9 +38,12 @@ class SuratRTBase(FPDF):
         self.set_auto_page_break(auto=True, margin=20)
 
     def header(self):
-        logo_path = Path("assets/logo_rt.png")
-        if logo_path.exists():
-            self.image(str(logo_path), x=20, y=14, w=20)
+        logo_path = cari_gambar_aset("logo_rt")
+        if logo_path:
+            try:
+                self.image(str(logo_path), x=20, y=14, w=20)
+            except Exception:
+                pass  # logo rusak -> kop surat tetap dicetak tanpa logo
 
         self.set_font("Helvetica", "B", 12)
         self.cell(0, 5, f"PEMERINTAH {self.profil.get('kota_kabupaten', 'KOTA BEKASI').upper()}", align="C", new_x="LMARGIN", new_y="NEXT")
@@ -77,9 +89,12 @@ class SuratRTBase(FPDF):
         self.cell(75, 5, f"Ketua RT {rt} / RW {rw}", align="C", new_x="LMARGIN", new_y="NEXT")
 
         # Sisipkan gambar tanda tangan/stempel jika file tersedia
-        ttd_path = Path("assets/ttd_stempel.png")
-        if ttd_path.exists():
-            self.image(str(ttd_path), x=130, y=self.get_y() + 1, w=42)
+        ttd_path = cari_gambar_aset("ttd_stempel")
+        if ttd_path:
+            try:
+                self.image(str(ttd_path), x=130, y=self.get_y() + 1, w=42)
+            except Exception:
+                pass  # gambar rusak -> blok tanda tangan tetap dicetak
 
         self.ln(22)
         self.set_x(115)

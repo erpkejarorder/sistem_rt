@@ -1,4 +1,4 @@
-"""Layanan backup dan pemulihan database RT."""
+"""Layanan backup, pemulihan database, dan aset gambar (logo/tanda tangan) RT."""
 
 import shutil
 import sqlite3
@@ -10,6 +10,87 @@ from pathlib import Path
 from core.database import DB_PATH
 
 HEADER_SQLITE = b"SQLite format 3\x00"
+
+FOLDER_ASET = Path("assets")
+EKSTENSI_GAMBAR = (".png", ".jpg", ".jpeg")
+# urutan varian: yang pertama ditemukan dipakai oleh kop surat PDF
+ASET_LOGO = ("logo_rt.png", "logo_rt.jpg", "logo_rt.jpeg")
+ASET_TTD = ("ttd_stempel.png", "ttd_stempel.jpg", "ttd_stempel.jpeg")
+
+
+def _path_aset(jenis: str) -> tuple[Path, tuple[str, ...]]:
+    if jenis == "logo":
+        return FOLDER_ASET / ASET_LOGO[0], ASET_LOGO
+    if jenis == "ttd":
+        return FOLDER_ASET / ASET_TTD[0], ASET_TTD
+    raise ValueError(f"Jenis aset tidak dikenal: {jenis}")
+
+
+def cari_aset(jenis: str) -> Path | None:
+    """Mengembalikan path gambar aset yang ada (PNG/JPG), atau None."""
+    _, varian = _path_aset(jenis)
+    for nama in varian:
+        kandidat = FOLDER_ASET / nama
+        if kandidat.is_file():
+            return kandidat
+    return None
+
+
+def _validasi_isi_gambar(data: bytes):
+    """Memastikan isi file benar-benar gambar yang bisa dibaca (Pillow)."""
+    try:
+        import io
+
+        from PIL import Image
+    except ImportError:  # pragma: no cover - Pillow selalu ikut terpasang via nicegui
+        return
+    try:
+        with Image.open(io.BytesIO(data)) as gambar:
+            gambar.verify()
+    except Exception as err:
+        raise ValueError(f"Gambar rusak atau tidak bisa dibaca ({err}).") from err
+
+
+def simpan_gambar_aset(jenis: str, nama_file: str, data: bytes) -> Path:
+    """Menyimpan gambar unggahan (logo / tanda tangan) ke folder assets/."""
+    tujuan, varian = _path_aset(jenis)
+    ekstensi = Path(nama_file or "").suffix.lower()
+    if ekstensi not in EKSTENSI_GAMBAR:
+        raise ValueError("Format gambar harus .png, .jpg, atau .jpeg.")
+    if not data:
+        raise ValueError("File kosong.")
+    if not (data.startswith(b"\x89PNG") or data.startswith(b"\xff\xd8\xff")):
+        raise ValueError("File bukan gambar PNG/JPEG yang valid.")
+    _validasi_isi_gambar(data)
+
+    FOLDER_ASET.mkdir(parents=True, exist_ok=True)
+    # Hapus varian lain agar tidak ada logo lama yang bertahan
+    for nama in varian:
+        (FOLDER_ASET / nama).unlink(missing_ok=True)
+    simpan = FOLDER_ASET / f"{tujuan.stem}{ekstensi}"
+    simpan.write_bytes(data)
+    return simpan
+
+
+def hapus_gambar_aset(jenis: str) -> bool:
+    """Menghapus gambar aset. Mengembalikan True bila ada yang dihapus."""
+    _, varian = _path_aset(jenis)
+    dihapus = False
+    for nama in varian:
+        kandidat = FOLDER_ASET / nama
+        if kandidat.is_file():
+            kandidat.unlink()
+            dihapus = True
+    return dihapus
+
+
+def url_aset(jenis: str) -> str | None:
+    """URL statis gambar aset untuk pratinjau (dengan cache-buster)."""
+    path = cari_aset(jenis)
+    if not path:
+        return None
+    stempel = int(datetime.now().timestamp() * 1000)
+    return f"/assets/{path.name}?t={stempel}"
 
 
 def buat_backup() -> Path:
