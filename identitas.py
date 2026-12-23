@@ -2,18 +2,24 @@
 
 Kegunaan:
 1. NAMA_APLIKASI : nama yang tampil di header aplikasi & judul tab browser.
-2. PROFIL_KUNCI  : mengunci data RT (kop surat PDF, isi surat, penomoran,
-                   dashboard) supaya satu build .exe hanya cocok untuk satu
-                   RT tertentu dan tidak bisa dijual belikan ke RT lain.
+                   Tidak ada field-nya di menu Pengaturan -> terkunci permanen.
+2. PROFIL_KUNCI  : mengunci STRUKTUR kop surat, dashboard & penomoran
+                   (nomor RT/RW, kelurahan, kecamatan, kota, alamat) supaya
+                   satu build .exe hanya cocok untuk satu RT dan tidak bisa
+                   dijual belikan ke RT lain.
 
-Profil yang DIKUNCI akan ditampilkan di:
-- Header aplikasi & judul tab (NAMA_APLIKASI)
-- Dashboard (baris "RT ... / RW ... - Kelurahan ...")
-- Kop surat semua PDF (Pemerintah Kota, Kecamatan, Kelurahan, RT/RW, sekretariat)
-- Form Pengaturan dinonaktifkan + petunjuk "dikunci oleh build aplikasi"
+Kunci yang diisi akan menimpa data Pengaturan (field-nya dinonaktifkan +
+petunjuk "dikunci oleh build aplikasi"). Field yang TIDAK ada di
+PROFIL_KUNCI tetap bebas diubah lewat menu Pengaturan.
 
-PROFIL_KUNCI kosong ({} atau tanpa kunci tertentu) = data diambil dari
-menu Pengaturan seperti biasa (tidak dikunci).
+YANG TIDAK DIKUNCI (bebas diisi pengguna lewat Pengaturan):
+- nama_ketua_rt, nama_sekretaris, nomor_hp_rt (data pribadi penghuni)
+
+KEBIJAKAN BUILD TRIAL:
+- Watermark PDF aktif: MODE_TRIAL = True di core/pdf_base.py
+  (diagonal "DOKUMEN TRIAL" + footer di setiap halaman PDF)
+- Kunci: NAMA_APLIKASI + struktur kop di bawah
+- Data pribadi (ketua/sekretaris/HP) tidak dikunci
 """
 
 # Nama aplikasi di header & judul tab browser
@@ -27,5 +33,4 @@ PROFIL_KUNCI: dict[str, str] = {
     "kecamatan": "Bekasi Utara",
     "kota_kabupaten": "Kota Bekasi",
     "alamat_sekretariat": "Perum Melati Blok C No. 7",
-   
 }
