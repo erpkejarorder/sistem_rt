@@ -14,10 +14,19 @@ def init_table():
         alamat_sekretariat TEXT DEFAULT 'Jl. Melati Blok A No. 1',
         nama_ketua_rt TEXT DEFAULT 'Budi Santoso',
         nama_sekretaris TEXT DEFAULT 'Andi Wijaya',
-        nomor_hp_rt TEXT DEFAULT '081234567890'
+        nomor_hp_rt TEXT DEFAULT '081234567890',
+        wakil_ketua_rt TEXT DEFAULT '',
+        bendahara_rt TEXT DEFAULT ''
     );
     """
     execute_query(query)
+
+    # Migrasi database lama: tambah kolom pengurus bila belum ada
+    for kolom in ("wakil_ketua_rt", "bendahara_rt"):
+        try:
+            execute_query(f"ALTER TABLE profil_rt ADD COLUMN {kolom} TEXT DEFAULT ''")
+        except Exception:
+            pass  # kolom sudah ada
 
     # Isi data bawaan jika tabel masih kosong
     if not fetch_one("SELECT id FROM profil_rt WHERE id = 1"):

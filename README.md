@@ -17,6 +17,7 @@ pengurus RT. Dibangun dengan **Python + NiceGUI** (tampilan web lokal), **SQLite
 | **Data Warga & KK** | CRUD warga, pencarian & filter demografi, import/export Excel |
 | **Cetak Surat RT** | 8 jenis surat (Keterangan Domisili/Umum, Izin Keramaian, Undangan Rapat + cetak massal KK, Berita Kematian, Pengantar Nikah N1–N4, SKTM, SKU, Pindah/Datang) + live preview + arsip surat keluar |
 | **Kas & Keuangan** | Kas masuk/keluar, ringkasan saldo, export Excel, cetak laporan kas (PDF berpreview) |
+| **Struktur Pengurus** | Kartu Ketua RT, Wakil Ketua, Sekretaris, Bendahara + kelola seksi-seksi (tambah/edit/hapus) |
 | **Pengaturan & Backup** | Identitas RT/pengurus, ganti **logo & tanda tangan PDF**, backup/restore database |
 
 ---

@@ -22,6 +22,21 @@ warga.init_table()
 surat_model.init_table()
 profil = pengaturan.ambil_profil()
 
+# --- Bersihkan sisa uji dari run sebelumnya (uji idempoten) ---
+# Penomoran & jumlah arsip diuji mulai dari nol, jadi arsip lama dibersihkan.
+from core.database import execute_query  # noqa: E402
+
+execute_query("DELETE FROM arsip_surat")
+execute_query(
+    "DELETE FROM warga WHERE nik IN (?, ?, ?, ?)",
+    (
+        "3216010101900001",
+        "3216010101910002",
+        "3216010101920003",
+        "3216010101930004",
+    ),
+)
+
 # --- Seed warga uji ---
 kk1 = warga.tambah_warga({
     "nomor_kk": "3216010101900001", "nik": "3216010101900001",
