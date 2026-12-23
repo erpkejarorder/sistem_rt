@@ -46,27 +46,46 @@ class SuratRTBase(FPDF):
         self.set_auto_page_break(auto=True, margin=20)
 
     def header(self):
+        """Kop surat: logo di kiri sejajar blok teks, teks center di sisa
+        ruang kanan (gaya surat resmi pemerintah daerah)."""
         logo_path = cari_gambar_aset("logo_rt")
+        y_awal = self.get_y()
+
+        # Logo di kiri, lebar ~30mm, sejajar tinggi blok teks
+        pakai_logo = False
         if logo_path:
             try:
-                self.image(str(logo_path), x=20, y=14, w=20)
+                self.image(str(logo_path), x=20, y=y_awal, w=30)
+                pakai_logo = True
             except Exception:
                 pass  # logo rusak -> kop surat tetap dicetak tanpa logo
 
-        self.set_font("Helvetica", "B", 12)
-        self.cell(0, 5, f"PEMERINTAH {self.profil.get('kota_kabupaten', 'KOTA BEKASI').upper()}", align="C", new_x="LMARGIN", new_y="NEXT")
-        self.cell(0, 5, f"KECAMATAN {self.profil.get('kecamatan', '-').upper()} - KELURAHAN {self.profil.get('kelurahan', '-').upper()}", align="C", new_x="LMARGIN", new_y="NEXT")
+        # Blok teks: center di ruang kanan logo (atau penuh bila tanpa logo)
+        x0 = 56 if pakai_logo else 20
+        lebar = 190 - x0
 
-        self.set_font("Helvetica", "B", 14)
+        def baris(tinggi: float, teks: str, gaya: str, ukuran: float) -> None:
+            self.set_font("Helvetica", gaya, ukuran)
+            self.set_x(x0)
+            self.cell(
+                lebar, tinggi, self.normalize_text(teks),
+                align="C", new_x="LMARGIN", new_y="NEXT",
+            )
+
+        kota = self.profil.get("kota_kabupaten", "KOTA BEKASI").upper()
+        kecamatan = self.profil.get("kecamatan", "-").upper()
+        kelurahan = self.profil.get("kelurahan", "-").upper()
         rt = self.profil.get("nomor_rt", "001")
         rw = self.profil.get("nomor_rw", "001")
-        self.cell(0, 6, f"RUKUN TETANGGA {rt} / RUKUN WARGA {rw}", align="C", new_x="LMARGIN", new_y="NEXT")
-
-        self.set_font("Helvetica", "", 9)
         alamat = self.profil.get("alamat_sekretariat", "Sekretariat RT")
-        self.cell(0, 5, f"Sekretariat: {alamat}", align="C", new_x="LMARGIN", new_y="NEXT")
 
-        # Garis Ganda Pembatas Kop Surat
+        baris(5, f"PEMERINTAH {kota}", "B", 12)
+        baris(5, f"KECAMATAN {kecamatan}", "B", 12)
+        baris(5, f"KELURAHAN {kelurahan}", "B", 12)
+        baris(7, f"RUKUN TETANGGA {rt} / RUKUN WARGA {rw}", "B", 16)
+        baris(5, f"Sekretariat: {alamat}", "", 9)
+
+        # Garis Ganda Pembatas Kop Surat (hitam)
         y_garis = self.get_y() + 2
         self.set_line_width(0.8)
         self.line(20, y_garis, 190, y_garis)
