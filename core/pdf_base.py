@@ -1,6 +1,14 @@
 from pathlib import Path
 from fpdf import FPDF
 
+# ============================================================
+# MODE TRIAL: semua PDF diberi watermark "DOKUMEN TRIAL".
+# Untuk membuat VERSI LENGKAP (diberikan ke pembeli setelah beli),
+# cukup ubah baris ini menjadi:  MODE_TRIAL = False
+# ============================================================
+MODE_TRIAL = True
+# ============================================================
+
 # Karakter unicode yang sering tersalin dari Word/WA -> padanan latin-1
 PENGANTIAN_TEKS = {
     "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
@@ -65,6 +73,31 @@ class SuratRTBase(FPDF):
         self.set_line_width(0.2)
         self.line(20, y_garis + 1.2, 190, y_garis + 1.2)
         self.ln(8)
+
+    def footer(self):
+        """Watermark TRIAL di setiap halaman (matikan via MODE_TRIAL)."""
+        if not MODE_TRIAL:
+            return
+
+        # Watermark diagonal besar di tengah halaman
+        self.set_font("Helvetica", "B", 40)
+        self.set_text_color(220, 220, 220)  # abu sangat muda
+        self.set_xy(15, 138)
+        with self.rotation(45, x=105, y=148):
+            self.cell(180, 20, "DOKUMEN TRIAL", align="C")
+        self.set_text_color(0, 0, 0)
+
+        # Baris kaki: ajakan menghubungi penyedia
+        self.set_font("Helvetica", "I", 8)
+        self.set_text_color(130, 130, 130)
+        self.set_y(-14)
+        self.cell(
+            0,
+            8,
+            "Dokumen trial - hubungi penyedia untuk versi lengkap.",
+            align="C",
+        )
+        self.set_text_color(0, 0, 0)
 
     def tambah_judul_surat(self, judul: str, nomor_surat: str):
         self.set_font("Helvetica", "BU", 12)

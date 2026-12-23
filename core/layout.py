@@ -1,6 +1,8 @@
 from contextlib import contextmanager
 from nicegui import ui
 
+import identitas
+
 # Daftar menu akan diisi otomatis oleh main.py saat startup
 REGISTERED_MENUS: list[dict] = []
 
@@ -15,7 +17,7 @@ def frame_aplikasi(judul_halaman: str):
         with ui.row().classes("items-center gap-3"):
             ui.button(on_click=lambda: left_drawer.toggle(), icon="menu").props("flat color=white")
             ui.icon("account_balance", size="28px")
-            ui.label("SISTEM ADMINISTRASI RT").classes("text-lg font-bold tracking-wide")
+            ui.label(identitas.NAMA_APLIKASI).classes("text-lg font-bold tracking-wide")
 
         ui.label(judul_halaman).classes("text-sm font-medium bg-blue-900 px-3 py-1 rounded")
 

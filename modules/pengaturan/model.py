@@ -1,3 +1,4 @@
+import identitas
 from core.database import execute_query, fetch_one
 
 
@@ -24,7 +25,11 @@ def init_table():
 
 
 def ambil_profil() -> dict:
-    return fetch_one("SELECT * FROM profil_rt WHERE id = 1") or {}
+    """Profil RT: data Pengaturan, lalu ditimpa oleh PROFIL_KUNCI dari build."""
+    profil = fetch_one("SELECT * FROM profil_rt WHERE id = 1") or {}
+    for kunci, nilai in identitas.PROFIL_KUNCI.items():
+        profil[kunci] = nilai
+    return profil
 
 
 def simpan_profil(data: dict):

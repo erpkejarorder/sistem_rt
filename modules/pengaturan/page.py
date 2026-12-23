@@ -1,4 +1,6 @@
 from nicegui import events, ui
+
+import identitas
 from core.layout import frame_aplikasi
 from modules.pengaturan.model import ambil_profil, simpan_profil
 from modules.pengaturan.service import (
@@ -29,19 +31,31 @@ def halaman_pengaturan():
                 ui.label("Identitas Wilayah & Pengurus RT").classes("text-lg font-bold text-slate-800 mb-2")
                 ui.label("Data ini otomatis dicetak pada Kop Surat dan Tanda Tangan PDF.").classes("text-xs text-slate-500 mb-4")
 
-                with ui.grid(columns=2).classes("w-full gap-4"):
-                    in_rt = ui.input("Nomor RT", value=profil.get("nomor_rt", ""))
-                    in_rw = ui.input("Nomor RW", value=profil.get("nomor_rw", ""))
-                    in_kel = ui.input("Kelurahan / Desa", value=profil.get("kelurahan", ""))
-                    in_kec = ui.input("Kecamatan", value=profil.get("kecamatan", ""))
-                    in_kota = ui.input("Kota / Kabupaten", value=profil.get("kota_kabupaten", ""))
-                    in_hp = ui.input("No. HP Sekretariat", value=profil.get("nomor_hp_rt", ""))
+                if identitas.PROFIL_KUNCI:
+                    ui.label(
+                        "Sebagian data dikunci oleh build aplikasi (file identitas.py) "
+                        "dan tidak bisa diubah di sini."
+                    ).classes("text-xs text-amber-600 mb-3")
 
-                in_alamat = ui.input("Alamat Sekretariat RT", value=profil.get("alamat_sekretariat", "")).classes("w-full mt-2")
+                def input_profil(label: str, key: str):
+                    komponen = ui.input(label, value=profil.get(key, ""))
+                    if key in identitas.PROFIL_KUNCI:
+                        komponen.disable()
+                    return komponen
+
+                with ui.grid(columns=2).classes("w-full gap-4"):
+                    in_rt = input_profil("Nomor RT", "nomor_rt")
+                    in_rw = input_profil("Nomor RW", "nomor_rw")
+                    in_kel = input_profil("Kelurahan / Desa", "kelurahan")
+                    in_kec = input_profil("Kecamatan", "kecamatan")
+                    in_kota = input_profil("Kota / Kabupaten", "kota_kabupaten")
+                    in_hp = input_profil("No. HP Sekretariat", "nomor_hp_rt")
+
+                in_alamat = input_profil("Alamat Sekretariat RT", "alamat_sekretariat").classes("w-full mt-2")
 
                 with ui.grid(columns=2).classes("w-full gap-4 mt-2"):
-                    in_ketua = ui.input("Nama Ketua RT", value=profil.get("nama_ketua_rt", ""))
-                    in_sekre = ui.input("Nama Sekretaris RT", value=profil.get("nama_sekretaris", ""))
+                    in_ketua = input_profil("Nama Ketua RT", "nama_ketua_rt")
+                    in_sekre = input_profil("Nama Sekretaris RT", "nama_sekretaris")
 
                 def proses_simpan():
                     simpan_profil({
