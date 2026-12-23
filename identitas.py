@@ -27,7 +27,5 @@ PROFIL_KUNCI: dict[str, str] = {
     "kecamatan": "Bekasi Utara",
     "kota_kabupaten": "Kota Bekasi",
     "alamat_sekretariat": "Perum Melati Blok C No. 7",
-    "nama_ketua_rt": "Budi Santoso",
-    "nama_sekretaris": "Andi Wijaya",
-    "nomor_hp_rt": "081234567890",
+   
 }
